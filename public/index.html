@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Inventory Manager ☕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2rem;
+            color: #667eea;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #764ba2;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .form-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        .input-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+        
+        .input-field input, .input-field select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+            text-transform: capitalize;
+        }
+        
+        .item-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            padding: 0.5rem 0;
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .quantity {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .low-stock {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .restock-btn {
+            background: #4caf50;
+            flex: 1;
+        }
+        
+        .use-btn {
+            background: #ff9800;
+            flex: 1;
+        }
+        
+        .delete-btn {
+            background: #f44336;
+            width: 40px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-mug-hot"></i> Cafe Inventory Manager</h1>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalItems">0</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="lowStockCount">0</div>
+                <div class="stat-label">Low Stock</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="form-title"><i class="fas fa-plus-circle"></i> Add New Item</div>
+        <div class="form-group">
+            <div class="input-field">
+                <label>Item Name</label>
+                <input type="text" id="itemName" placeholder="e.g., Coffee Beans">
+            </div>
+            <div class="input-field">
+                <label>Initial Quantity</label>
+                <input type="number" id="itemQuantity" value="0" min="0">
+            </div>
+            <div class="input-field">
+                <label>Unit</label>
+                <select id="itemUnit">
+                    <option value="pieces">Pieces</option>
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="g">Grams (g)</option>
+                    <option value="L">Liters (L)</option>
+                    <option value="mL">Milliliters (mL)</option>
+                    <option value="bags">Bags</option>
+                </select>
+            </div>
+            <div class="input-field">
+                <label>Category</label>
+                <select id="itemCategory">
+                    <option value="Beverages">Beverages</option>
+                    <option value="Food">Food</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Supplies">Supplies</option>
+                    <option value="Snacks">Snacks</option>
+                </select>
+            </div>
+            <div>
+                <button id="addBtn"><i class="fas fa-save"></i> Add Item</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventoryContainer" class="inventory-grid"></div>
+</div>
+
+<script>
+    const API_BASE = '/api/items';
+    
+    async function fetchAndDisplay() {
+        try {
+            const response = await fetch(API_BASE);
+            const items = await response.json();
+            
+            // Update stats
+            document.getElementById('totalItems').innerText = items.length;
+            const lowStock = items.filter(item => item.quantity < item.minStockLevel).length;
+            document.getElementById('lowStockCount').innerText = lowStock;
+            
+            const container = document.getElementById('inventoryContainer');
+            if (items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:3rem; background:white; border-radius:20px;">No items in inventory. Add your first item!</div>';
+                return;
+            }
+            
+            container.innerHTML = items.map(item => `
+                <div class="item-card">
+                    <div class="item-name">
+                        <i class="fas fa-box"></i> ${escapeHtml(item.name)}
+                        <span class="category-badge">${item.category}</span>
+                    </div>
+                    <div class="item-details">
+                        <div>
+                            <div style="font-size:0.8rem; color:#666;">Quantity</div>
+                            <div class="quantity ${item.quantity < item.minStockLevel ? 'low-stock' : ''}">
+                                ${item.quantity} ${item.unit}
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.8rem; color:#666;">Min Stock</div>
+                            <div>${item.minStockLevel} ${item.unit}</div>
+                        </div>
+                    </div>
+                    ${item.quantity < item.minStockLevel ? '<div class="warning"><i class="fas fa-exclamation-triangle"></i> Low stock! Please restock soon.</div>' : ''}
+                    <div class="card-actions">
+                        <button class="restock-btn" onclick="restockItem('${item._id}', ${item.quantity})">
+                            <i class="fas fa-plus"></i> Restock
+                        </button>
+                        <button class="use-btn" onclick="useItem('${item._id}', ${item.quantity})">
+                            <i class="fas fa-minus"></i> Use
+                        </button>
+                        <button class="delete-btn" onclick="deleteItem('${item._id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    window.restockItem = async (id, currentQty) => {
+        const amount = prompt('Enter amount to add:', '10');
+        if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+            await fetch(`${API_BASE}/restock/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: parseInt(amount) })
+            });
+            fetchAndDisplay();
+        }
+    };
+    
+    window.useItem = async (id, currentQty) => {
+        const amount = prompt('Enter amount to use:', '1');
+        if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+            const response = await fetch(`${API_BASE}/use/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: parseInt(amount) })
+            });
+            const result = await response.json();
+            if (result.error) {
+                alert(result.error);
+            } else {
+                fetchAndDisplay();
+            }
+        }
+    };
+    
+    window.deleteItem = async (id) => {
+        if (confirm('Remove this item from inventory?')) {
+            await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+            fetchAndDisplay();
+        }
+    };
+    
+    document.getElementById('addBtn').onclick = async () => {
+        const name = document.getElementById('itemName').value.trim();
+        const quantity = parseInt(document.getElementById('itemQuantity').value);
+        const unit = document.getElementById('itemUnit').value;
+        const category = document.getElementById('itemCategory').value;
+        
+        if (!name) {
+            alert('Please enter an item name');
+            return;
+        }
+        
+        const response = await fetch(API_BASE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, quantity, unit, category })
+        });
+        
+        if (response.ok) {
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQuantity').value = '0';
+            fetchAndDisplay();
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Error adding item');
+        }
+    };
+    
+    fetchAndDisplay();
+</script>
+</body>
+</html>
